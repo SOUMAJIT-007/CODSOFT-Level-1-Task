@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Portfolio of Soumajit Ghosh, B.Tech Computer Science and Engineering student.">
+  <title>Soumajit Ghosh | Portfolio</title>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --accent: #0ea5e9;
+      --ink: #1f2937;
+      --muted: #64748b;
+      --surface: #ffffff;
+      --background: #f3f6fb;
+      --line: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.65;
+      color: var(--ink);
+      background: var(--background);
+    }
+    a { color: var(--primary); }
+
+    header {
+      color: white;
+      text-align: center;
+      padding: 52px 20px 42px;
+      background: linear-gradient(135deg, #172554, var(--primary));
+    }
+    .profile-photo {
+      width: 138px;
+      height: 138px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 4px solid white;
+      margin-bottom: 14px;
+    }
+    header h1 { font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.2; }
+    header .subtitle { color: #bfdbfe; font-size: 1.1rem; margin-top: 7px; }
+    .contact-line {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px 18px;
+      margin-top: 18px;
+      font-size: .95rem;
+    }
+    .contact-line a { color: white; text-decoration: none; }
+    .contact-line a:hover { text-decoration: underline; }
+
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px 22px;
+      padding: 12px 16px;
+      background: white;
+      border-bottom: 1px solid var(--line);
+    }
+    nav a { text-decoration: none; font-size: .92rem; font-weight: 700; }
+    nav a:hover { color: var(--accent); }
+
+    main { width: min(920px, calc(100% - 32px)); margin: 28px auto; }
+    section {
+      background: var(--surface);
+      margin-bottom: 22px;
+      padding: 28px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, .045);
+      scroll-margin-top: 76px;
+    }
+    h2 {
+      color: var(--primary);
+      font-size: 1.35rem;
+      margin-bottom: 16px;
+      padding-bottom: 9px;
+      border-bottom: 2px solid var(--line);
+    }
+    h3 { color: #0f172a; font-size: 1.05rem; margin-bottom: 4px; }
+    p { margin-bottom: 8px; }
+    .muted { color: var(--muted); }
+
+    .education-list, .project-list { display: grid; gap: 18px; }
+    .entry { padding-left: 15px; border-left: 3px solid #bfdbfe; }
+    .entry .date { color: var(--muted); font-size: .92rem; }
+    .entry p:last-child { margin-bottom: 0; }
+
+    .skill-group { margin-bottom: 13px; }
+    .skill-group:last-child { margin-bottom: 0; }
+    .skill-group strong { color: #0f172a; }
+    .tags { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 10px; }
+    .tag {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #dbeafe;
+      color: #1e40af;
+      font-size: .9rem;
+      font-weight: 700;
+    }
+
+    .cert-list, .detail-list { padding-left: 21px; }
+    .cert-list li, .detail-list li { margin: 5px 0; }
+    .btn {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 10px 18px;
+      color: white;
+      background: var(--primary);
+      text-decoration: none;
+      border-radius: 7px;
+      font-weight: 700;
+    }
+    .btn:hover { background: #2563eb; }
+
+    footer {
+      text-align: center;
+      padding: 22px 16px;
+      color: #e2e8f0;
+      background: #172554;
+      margin-top: 34px;
+    }
+
+    @media (max-width: 600px) {
+      header { padding: 38px 16px 32px; }
+      section { padding: 21px 18px; }
+      nav { gap: 8px 14px; }
+      .contact-line { flex-direction: column; gap: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <header id="top">
+    <img class="profile-photo" src="profile.jpg" alt="Portrait of Soumajit Ghosh">
+    <h1>Soumajit Ghosh</h1>
+    <p class="subtitle">B.Tech Computer Science and Engineering Student</p>
+    <div class="contact-line">
+      <a href="tel:+916290992419">+91 6290992419</a>
+      <a href="mailto:soumajitghosh2004@gmail.com">soumajitghosh2004@gmail.com</a>
+      <a href="https://www.linkedin.com/in/soumajit-ghosh-566707292" target="_blank" rel="noopener noreferrer">LinkedIn Profile</a>
+    </div>
+  </header>
+
+  <nav aria-label="Main navigation">
+    <a href="#about">About</a>
+    <a href="#education">Education</a>
+    <a href="#skills">Skills</a>
+    <a href="#projects">Projects</a>
+    <a href="#certifications">Certifications</a>
+    <a href="#activities">Activities</a>
+    <a href="#contact">Contact</a>
+  </nav>
+
+  <main>
+    <section id="about">
+      <h2>About Me</h2>
+      <p>I am a motivated B.Tech Computer Science student with a solid foundation in programming and software development. I have experience working with Python, C, and Java, along with data-driven and embedded applications. My technical interests include IoT, cloud technologies, cybersecurity, and AI and machine learning. I enjoy solving problems and developing my skills through academic projects and extracurricular activities.</p>
+    </section>
+
+    <section id="education">
+      <h2>Education</h2>
+      <div class="education-list">
+        <article class="entry">
+          <h3>B.Tech in Computer Science and Engineering</h3>
+          <p class="date">August 2023 – Present | Kolkata</p>
+          <p>Current cumulative CGPA: <strong>7.5</strong></p>
+        </article>
+        <article class="entry">
+          <h3>Higher Secondary – Kalyani Central Model School</h3>
+          <p class="date">2020 – 2022 | Kalyani</p>
+          <p>Percentage: <strong>70%</strong></p>
+        </article>
+        <article class="entry">
+          <h3>Secondary – St. Joseph’s School, Kancharapara</h3>
+          <p class="date">2007 – 2020 | Kancharapara</p>
+          <p>Percentage: <strong>76.5%</strong></p>
+        </article>
+      </div>
+    </section>
+
+    <section id="skills">
+      <h2>Skills</h2>
+      <div class="skill-group">
+        <strong>Programming Languages</strong>
+        <div class="tags">
+          <span class="tag">Python</span><span class="tag">Java</span><span class="tag">C</span>
+          <span class="tag">HTML</span><span class="tag">CSS</span>
+        </div>
+      </div>
+      <div class="skill-group">
+        <strong>Technologies &amp; Tools</strong>
+        <div class="tags">
+          <span class="tag">IoT</span><span class="tag">MATLAB</span><span class="tag">Arduino IDE</span>
+          <span class="tag">Visual Studio Code</span><span class="tag">Proteus</span>
+          <span class="tag">SQLite</span><span class="tag">Arduino Uno</span>
+        </div>
+      </div>
+      <div class="skill-group">
+        <strong>Cloud &amp; Security</strong>
+        <div class="tags">
+          <span class="tag">AWS Cloud</span><span class="tag">Cybersecurity</span><span class="tag">Gmail</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="projects">
+      <h2>Projects</h2>
+      <div class="project-list">
+        <article class="entry">
+          <h3>Student Result System</h3>
+          <p class="date">January 2024 – December 2024</p>
+          <p>A system developed to manage student academic records efficiently.</p>
+        </article>
+        <article class="entry">
+          <h3>IoT Air Quality Monitoring Device</h3>
+          <p class="date">January 2025 – December 2026</p>
+          <p>An IoT device designed to monitor and report air quality in real time.</p>
+        </article>
+        <article class="entry">
+          <h3>ACO-Driven Intelligent Task Scheduling in IoV Systems</h3>
+          <p class="date">August 2025 – Present</p>
+          <p>Enables intelligent transportation systems such as traffic management, safety alerts, and autonomous driving.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="certifications">
+      <h2>Certifications</h2>
+      <ul class="cert-list">
+        <li>Advanced System Security Topics</li>
+        <li>Information Theory</li>
+        <li>Introduction to IT and AWS Cloud</li>
+        <li>Foundations of AI and Machine Learning</li>
+        <li>Classical Crypto Systems and Core Concepts</li>
+        <li>Cryptography and Information Theory</li>
+      </ul>
+    </section>
+
+    <section id="activities">
+      <h2>Strengths &amp; Activities</h2>
+      <h3>Strengths</h3>
+      <ul class="detail-list">
+        <li><strong>Problem-Solving &amp; Analytical Thinking:</strong> Ability to analyze technical challenges and develop practical solutions through academic projects and hands-on implementations.</li>
+        <li><strong>Teamwork &amp; Communication:</strong> Able to collaborate in team environments and communicate technical concepts clearly.</li>
+      </ul>
+      <h3 style="margin-top:18px;">Interests &amp; Achievements</h3>
+      <ul class="detail-list">
+        <li><strong>Volunteer – Animals in Need NGO:</strong> Provided food and medical support to stray animals.</li>
+        <li><strong>Karate Club:</strong> Secured 2nd place in sparring at JKS State Level.</li>
+      </ul>
+      <h3 style="margin-top:18px;">Hobbies</h3>
+      <ul class="detail-list">
+        <li>DIY electronics and IoT projects using Arduino and Raspberry Pi</li>
+        <li>AI and machine learning projects</li>
+        <li>3D design and printing using Blender and Fusion 360</li>
+      </ul>
+    </section>
+
+    <section id="resume">
+      <h2>Resume</h2>
+      <p>Download a PDF copy of my resume.</p>
+      <a class="btn" href="resume.pdf" download>Download Resume (PDF)</a>
+    </section>
+
+    <section id="contact">
+      <h2>Contact Me</h2>
+      <p><strong>Email:</strong> <a href="mailto:soumajitghosh2004@gmail.com">soumajitghosh2004@gmail.com</a></p>
+      <p><strong>Phone:</strong> <a href="tel:+916290992419">+91 6290992419</a></p>
+      <p><strong>LinkedIn:</strong> <a href="https://www.linkedin.com/in/soumajit-ghosh-566707292" target="_blank" rel="noopener noreferrer">linkedin.com/in/soumajit-ghosh-566707292</a></p>
+    </section>
+  </main>
+
+  <footer>
+    <p>© 2026 Soumajit Ghosh. All rights reserved.</p>
+  </footer>
+</body>
+</html>

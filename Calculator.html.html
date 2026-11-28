@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Scientific Calculator</title>
+  <style>
+    :root{
+      --bg:#0b0f14;--panel:#10161f;--panel-2:#0f141c;--btn:#141c27;--btn-2:#1a2432;--accent:#4cc9f0;--accent-2:#a78bfa;--text:#e6edf3;--muted:#8a9aa9;--danger:#ef4444;--ok:#22c55e;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;display:flex;align-items:center;justify-content:center;min-height:100vh;background:radial-gradient(1200px 800px at 80% -10%,#1b2540,transparent),
+        radial-gradient(800px 600px at -10% 110%,#143036,transparent),var(--bg);
+      color:var(--text);font-family:System-ui,-apple-system,Segoe UI,Roboto,Inter,Helvetica,Arial,sans-serif;
+    }
+    .wrap{
+      width:min(800px,94vw);background:linear-gradient(180deg,var(--panel),var(--panel-2));
+      border:1px solid #1d2935;border-radius:24px;box-shadow:0 20px 60px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.03);
+      overflow:hidden
+    }
+    header{
+      display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid #1d2935;background:linear-gradient(180deg,rgba(255,255,255,.04),transparent)
+    }
+    header h1{font-size:16px;margin:0;letter-spacing:.4px;color:#cfe7ff;font-weight:600}
+    .mode-toggle{display:flex;gap:8px;align-items:center}
+    .toggle{
+      display:inline-flex;align-items:center;border:1px solid #263243;border-radius:999px;overflow:hidden
+    }
+    .toggle button{background:transparent;color:var(--muted);padding:6px 12px;border:0;cursor:pointer;font-weight:600}
+    .toggle button.active{background:var(--btn-2);color:var(--text)}
+
+    .display{
+      padding:18px 16px;display:grid;gap:10px;background:linear-gradient(180deg,#0f1420,#0b0f14);
+    }
+    .display .expr{font-size:14px;color:var(--muted);min-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .display input{
+      width:100%;background:transparent;border:0;outline:none;color:var(--text);font-size:34px;font-weight:700;letter-spacing:.5px
+    }
+    .stats{display:flex;gap:12px;flex-wrap:wrap}
+    .chip{font-size:12px;color:var(--muted);border:1px solid #233142;background:rgba(255,255,255,.02);padding:6px 10px;border-radius:999px}
+
+    .grid{display:grid;gap:10px;padding:14px 16px;background:linear-gradient(180deg,var(--panel),var(--panel-2));}
+    .row{display:grid;grid-template-columns:repeat(8,1fr);gap:10px}
+
+    button.key{
+      appearance:none;border:1px solid #263243;background:linear-gradient(180deg,var(--btn),var(--btn-2));
+      color:var(--text);padding:12px 8px;border-radius:14px;cursor:pointer;font-size:14px;font-weight:700;
+      box-shadow:0 2px 0 rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.03);transition:transform .05s ease, filter .2s ease;
+      user-select:none
+    }
+    button.key:hover{filter:brightness(1.08)}
+    button.key:active{transform:translateY(1px)}
+    .op{color:#cde7ff;border-color:#2e3a4e}
+    .accent{background:linear-gradient(180deg,#1b2d3a,#1e3a5f);border-color:#2a3d52;color:#b0e6ff}
+    .equals{background:linear-gradient(180deg,#2a4b77,#345fa3);border-color:#3b5c9a}
+    .danger{background:linear-gradient(180deg,#59212a,#7a2935);border-color:#6b2b3a}
+    .ok{background:linear-gradient(180deg,#1e3a2a,#27573b);border-color:#2b6c45}
+    .wide-2{grid-column:span 2}
+    .wide-3{grid-column:span 3}
+    .wide-4{grid-column:span 4}
+
+    .footer{display:flex;gap:10px;padding:10px 16px;border-top:1px solid #1d2935;align-items:center;justify-content:space-between}
+    .hist{display:flex;gap:8px;overflow:auto;white-space:nowrap;padding-bottom:4px}
+    .hist .hitem{background:#101825;border:1px solid #263243;border-radius:999px;padding:6px 10px;font-size:12px;color:#b9c7d6;cursor:pointer}
+    .small{font-size:12px;color:var(--muted)}
+    .right{display:flex;gap:8px;align-items:center}
+  </style>
+</head>
+<body>
+  <div class="wrap" id="app">
+    <header>
+      <h1>Scientific Calculator</h1>
+      <div class="mode-toggle">
+        <span class="small">Angle:</span>
+        <div class="toggle" id="angleToggle">
+          <button class="active" data-mode="DEG">DEG</button>
+          <button data-mode="RAD">RAD</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="display">
+      <div class="expr" id="exprView">&nbsp;</div>
+      <input id="display" aria-label="calculator input" placeholder="0" />
+      <div class="stats">
+        <div class="chip" id="ansChip">Ans: 0</div>
+        <div class="chip" id="memChip">M: 0</div>
+        <div class="chip" id="status">Ready</div>
+      </div>
+    </section>
+
+    <section class="grid">
+      <!-- Row 1 -->
+      <div class="row">
+        <button class="key danger" data-action="clear">AC</button>
+        <button class="key accent" data-action="back">⌫</button>
+        <button class="key op" data-insert="(">(</button>
+        <button class="key op" data-insert=")">)</button>
+        <button class="key op" data-insert=",">,</button>
+        <button class="key op" data-insert="^">x^y</button>
+        <button class="key op" data-insert="%">mod</button>
+        <button class="key op" data-insert="/">÷</button>
+      </div>
+      <!-- Row 2 -->
+      <div class="row">
+        <button class="key op" data-fn="sin">sin</button>
+        <button class="key op" data-fn="cos">cos</button>
+        <button class="key op" data-fn="tan">tan</button>
+        <button class="key op" data-fn="asin">sin⁻¹</button>
+        <button class="key op" data-fn="acos">cos⁻¹</button>
+        <button class="key op" data-fn="atan">tan⁻¹</button>
+        <button class="key op" data-fn="sqrt">√</button>
+        <button class="key op" data-fn="cbrt">∛</button>
+      </div>
+      <!-- Row 3 -->
+      <div class="row">
+        <button class="key op" data-fn="ln">ln</button>
+        <button class="key op" data-fn="log">log</button>
+        <button class="key op" data-fn="abs">abs</button>
+        <button class="key op" data-fn="exp">exp</button>
+        <button class="key op" data-insert="!">n!</button>
+        <button class="key op" data-const="pi">π</button>
+        <button class="key op" data-const="e">e</button>
+        <button class="key op" data-ans>Ans</button>
+      </div>
+      <!-- Row 4 -->
+      <div class="row">
+        <button class="key" data-insert="7">7</button>
+        <button class="key" data-insert="8">8</button>
+        <button class="key" data-insert="9">9</button>
+        <button class="key op" data-insert="*">×</button>
+        <button class="key ok" data-action="mc">MC</button>
+        <button class="key ok" data-action="mr">MR</button>
+        <button class="key ok" data-action="m+">M+</button>
+        <button class="key ok" data-action="m-">M-</button>
+      </div>
+      <!-- Row 5 -->
+      <div class="row">
+        <button class="key" data-insert="4">4</button>
+        <button class="key" data-insert="5">5</button>
+        <button class="key" data-insert="6">6</button>
+        <button class="key op" data-insert="-">−</button>
+        <button class="key op" data-fn="pow2">x²</button>
+        <button class="key op" data-fn="pow3">x³</button>
+        <button class="key op" data-fn="inv">1/x</button>
+        <button class="key op" data-fn="pm">±</button>
+      </div>
+      <!-- Row 6 -->
+      <div class="row">
+        <button class="key" data-insert="1">1</button>
+        <button class="key" data-insert="2">2</button>
+        <button class="key" data-insert="3">3</button>
+        <button class="key op" data-insert="+">+</button>
+        <button class="key" data-insert="0">0</button>
+        <button class="key" data-insert=".">.</button>
+        <button class="key accent wide-2 equals" data-action="equals">=</button>
+      </div>
+    </section>
+
+    <div class="footer">
+      <div class="hist" id="history"></div>
+      <div class="right">
+        <span class="small">Keyboard: 0-9 + - * / ^ ( ) , . Enter Backspace Esc</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- Calculator State ---
+    const display = document.getElementById('display');
+    const exprView = document.getElementById('exprView');
+    const ansChip = document.getElementById('ansChip');
+    const memChip = document.getElementById('memChip');
+    const status = document.getElementById('status');
+    const historyEl = document.getElementById('history');
+    const angleToggle = document.getElementById('angleToggle');
+
+    let memory = 0;
+    let lastAns = 0;
+    let angleMode = 'DEG'; // or 'RAD'
+
+    // Update chips
+    function updateChips(){
+      ansChip.textContent = `Ans: ${fmt(lastAns)}`;
+      memChip.textContent = `M: ${fmt(memory)}`;
+    }
+    updateChips();
+
+    // Angle toggle
+    angleToggle.addEventListener('click', (e)=>{
+      const btn = e.target.closest('button');
+      if(!btn) return;
+      angleMode = btn.dataset.mode;
+      [...angleToggle.querySelectorAll('button')].forEach(b=>b.classList.toggle('active', b===btn));
+      setStatus(`Angle mode: ${angleMode}`);
+    });
+
+    // Utility formatting
+    function fmt(n){
+      if (!isFinite(n)) return String(n);
+      const s = Number(n).toPrecision(12);
+      // trim trailing zeros
+      return (Number(s)).toString();
+    }
+    function setStatus(msg){ status.textContent = msg; }
+
+    // History management
+    function addHistory(expr, result){
+      const item = document.createElement('div');
+      item.className = 'hitem';
+      item.textContent = `${expr} = ${fmt(result)}`;
+      item.title = 'Click to reuse result';
+      item.addEventListener('click', ()=>{
+        insertText(fmt(result));
+      });
+      historyEl.prepend(item);
+      // limit items
+      while(historyEl.children.length>12){ historyEl.removeChild(historyEl.lastChild); }
+    }
+
+    // Button interactions
+    document.getElementById('app').addEventListener('click', (e)=>{
+      const key = e.target.closest('button.key');
+      if(!key) return;
+      const {insert, action, fn, const:constKey} = key.dataset;
+      if(insert){ insertText(insert); return; }
+      if(constKey){
+        if(constKey==='pi') insertText('π');
+        if(constKey==='e') insertText('e');
+        return;
+      }
+      if('ans' in key.dataset){ insertText('Ans'); return; }
+      if(action){ handleAction(action); return; }
+      if(fn){ handleFn(fn); return; }
+    });
+
+    function insertText(s){
+      const start = display.selectionStart ?? display.value.length;
+      const end = display.selectionEnd ?? display.value.length;
+      const v = display.value;
+      display.value = v.slice(0,start) + s + v.slice(end);
+      const pos = start + s.length;
+      display.focus();
+      display.setSelectionRange(pos,pos);
+      exprView.textContent = display.value || '\u00A0';
+    }
+
+    function handleAction(act){
+      switch(act){
+        case 'clear': display.value=''; exprView.textContent='\u00A0'; setStatus('Cleared'); break;
+        case 'back': {
+          const s = display.selectionStart;
+          const e = display.selectionEnd;
+          if(s!==e){
+            display.value = display.value.slice(0,s)+display.value.slice(e);
+            display.setSelectionRange(s,s);
+          } else if(s>0) {
+            display.value = display.value.slice(0,s-1)+display.value.slice(s);
+            display.setSelectionRange(s-1,s-1);
+          }
+          exprView.textContent = display.value || '\u00A0';
+          break;
+        }
+        case 'equals': evaluateCurrent(); break;
+        case 'mc': memory=0; updateChips(); setStatus('Memory cleared'); break;
+        case 'mr': insertText(fmt(memory)); setStatus('Memory recalled'); break;
+        case 'm+': memory += safeEval(display.value||'0'); updateChips(); setStatus('Added to memory'); break;
+        case 'm-': memory -= safeEval(display.value||'0'); updateChips(); setStatus('Subtracted from memory'); break;
+      }
+    }
+
+    function handleFn(fn){
+      switch(fn){
+        case 'pow2': insertText('(^2)'); break;
+        case 'pow3': insertText('(^3)'); break;
+        case 'inv': insertText('^(-1)'); break;
+        case 'pm': toggleSign(); break;
+        default: insertText(fn+'('); break;
+      }
+    }
+
+    function toggleSign(){
+      // Wrap current value or selected chunk with -( ... )
+      const s = display.selectionStart ?? 0;
+      const e = display.selectionEnd ?? display.value.length;
+      if(s===e){
+        // no selection, wrap entire input
+        display.value = display.value ? `-(${display.value})` : '-(';
+      } else {
+        const v = display.value;
+        display.value = v.slice(0,s)+`-(${v.slice(s,e)})`+v.slice(e);
+      }
+      exprView.textContent = display.value || '\u00A0';
+    }
+
+    function evaluateCurrent(){
+      const expr = display.value.trim();
+      if(!expr) return;
+      try{
+        const result = safeEval(expr);
+        if (typeof result !== 'number' || !isFinite(result)) throw new Error('Invalid result');
+        lastAns = result; updateChips();
+        addHistory(expr, result);
+        display.value = fmt(result);
+        exprView.textContent = expr;
+        setStatus('Success');
+      } catch(err){
+        setStatus('Error');
+        shake();
+      }
+    }
+
+    function shake(){
+      const w = document.querySelector('.wrap');
+      w.animate([
+        {transform:'translateX(0)'},
+        {transform:'translateX(-6px)'},
+        {transform:'translateX(6px)'},
+        {transform:'translateX(0)'}
+      ],{duration:180});
+    }
+
+    // Keyboard support
+    window.addEventListener('keydown', (e)=>{
+      if(e.key==='Enter'){ e.preventDefault(); evaluateCurrent(); return; }
+      if(e.key==='Escape'){ e.preventDefault(); handleAction('clear'); return; }
+      if(e.key==='Backspace'){ exprView.textContent = (display.value||'\u00A0'); return; }
+      // Allow typical characters
+      const allowed = '0123456789+-*/^().,!%';
+      if(allowed.includes(e.key) || /[a-zA-Z]/.test(e.key) || e.key===','){
+        setTimeout(()=>{ exprView.textContent = display.value || '\u00A0'; },0);
+      }
+    });
+
+    // --- Expression Parsing (Shunting-yard + RPN evaluator) ---
+    // Supported: numbers, constants (π, e, Ans), functions: sin, cos, tan, asin, acos, atan, ln, log, sqrt, cbrt, abs, exp
+    // Operators: + - * / % ^ ! , parentheses, unary minus
+
+    function safeEval(input){
+      const tokens = tokenize(input);
+      const rpn = toRPN(tokens);
+      return evalRPN(rpn);
+    }
+
+    function tokenize(s){
+      const tokens=[]; let i=0;
+      const isLetter = c=>/[a-zA-Z]/.test(c);
+      while(i<s.length){
+        const c = s[i];
+        if(c===' ') { i++; continue; }
+        if(/[0-9.]/.test(c)){
+          let j=i, dot=false; while(j<s.length && /[0-9.]/.test(s[j])){ if(s[j]==='.') { if(dot) break; dot=true; } j++; }
+          tokens.push({type:'num', value: parseFloat(s.slice(i,j))}); i=j; continue;
+        }
+        if(c==='π'){ tokens.push({type:'num', value: Math.PI}); i++; continue; }
+        if(c==='e'){ tokens.push({type:'num', value: Math.E}); i++; continue; }
+        if(s.slice(i,i+3)==='Ans'){ tokens.push({type:'num', value:lastAns}); i+=3; continue; }
+        if('+-*/^%(),'.includes(c)) { tokens.push({type:'op', value:c}); i++; continue; }
+        if(c==='!'){ tokens.push({type:'postfix', value:'!'}); i++; continue; }
+        if(c==='('||c===')'){ tokens.push({type:'op', value:c}); i++; continue; }
+        if(isLetter(c)){
+          let j=i; while(j<s.length && /[a-zA-Z]/.test(s[j])) j++;
+          const name = s.slice(i,j);
+          tokens.push({type:'fn', value:name}); i=j; continue;
+        }
+        throw new Error('Bad token: '+c);
+      }
+      // Insert implicit multiplication (e.g., 2π, 3(4+5), (2)(3), number followed by fn)
+      const out=[]; for(let k=0;k<tokens.length;k++){
+        const t=tokens[k], p=tokens[k-1]; out.push(t);
+        if(k<tokens.length-1){
+          const n=tokens[k+1];
+          if((t.type==='num' || t.type==='postfix' || (t.type==='op'&&t.value===')')) && (n.type==='num' || n.type==='fn' || (n.type==='op'&&n.value==='('))){
+            out.push({type:'op', value:'*'});
+          }
+        }
+      }
+      return out;
+    }
+
+    const precedence = { 'u-':5, '!':5, '^':4, '*':3, '/':3, '%':3, '+':2, '-':2 };
+    const rightAssoc = new Set(['^','u-']);
+
+    function toRPN(tokens){
+      const output=[]; const stack=[];
+      let prevType = 'start';
+      for(const tok of tokens){
+        if(tok.type==='num'){ output.push(tok); prevType='num'; continue; }
+        if(tok.type==='fn'){ stack.push(tok); prevType='fn'; continue; }
+        if(tok.type==='postfix' && tok.value==='!'){ output.push({type:'op', value:'!'}); prevType='postfix'; continue; }
+        if(tok.type==='op'){
+          if(tok.value===','){
+            // function arg separator: pop until '('
+            while(stack.length && stack[stack.length-1].value!=='(') output.push(stack.pop());
+            if(!stack.length) throw new Error('Misplaced comma');
+            continue;
+          }
+          if(tok.value==='('){ stack.push(tok); prevType='('; continue; }
+          if(tok.value===')'){
+            while(stack.length && stack[stack.length-1].value!=='(') output.push(stack.pop());
+            if(!stack.length) throw new Error('Mismatched parentheses');
+            stack.pop(); // remove '('
+            // if function at top, pop it too
+            if(stack.length && stack[stack.length-1].type==='fn') output.push(stack.pop());
+            prevType=')'; continue;
+          }
+          // operator
+          let op = tok.value;
+          // detect unary minus
+          if(op==='-' && (prevType==='start' || (prevType!=='num' && prevType!==')'))){
+            op='u-';
+          }
+          while(stack.length){
+            const top = stack[stack.length-1];
+            const topVal = top.value ?? top;
+            if(top.type==='fn') { output.push(stack.pop()); continue; }
+            if(topVal==='(') break;
+            const pTop = precedence[topVal];
+            const pOp = precedence[op];
+            if(pTop>pOp || (pTop===pOp && !rightAssoc.has(op))){ output.push(stack.pop()); }
+            else break;
+          }
+          stack.push({type:'op', value:op});
+          prevType='op';
+        }
+      }
+      while(stack.length){
+        const x = stack.pop();
+        if(x.value==='(' || x.value===')') throw new Error('Mismatched parentheses');
+        output.push(x);
+      }
+      return output;
+    }
+
+    function evalRPN(rpn){
+      const st=[];
+      for(const t of rpn){
+        if(t.type==='num'){ st.push(t.value); continue; }
+        if(t.type==='op'){
+          const op=t.value;
+          if(op==='!'){
+            const a = st.pop(); st.push(factorial(a)); continue;
+          }
+          if(op==='u-'){ st.push(-st.pop()); continue; }
+          const b = st.pop(); const a = st.pop();
+          switch(op){
+            case '+': st.push(a+b); break;
+            case '-': st.push(a-b); break;
+            case '*': st.push(a*b); break;
+            case '/': st.push(a/b); break;
+            case '%': st.push(a%b); break;
+            case '^': st.push(Math.pow(a,b)); break;
+            default: throw new Error('op');
+          }
+          continue;
+        }
+        if(t.type==='fn'){
+          const name = t.value.toLowerCase();
+          // functions can be 1-arg by default; allow sin(x), etc.
+          const a = st.pop();
+          switch(name){
+            case 'sin': st.push(trig(Math.sin,a)); break;
+            case 'cos': st.push(trig(Math.cos,a)); break;
+            case 'tan': st.push(trig(Math.tan,a)); break;
+            case 'asin': st.push(invTrig(Math.asin,a)); break;
+            case 'acos': st.push(invTrig(Math.acos,a)); break;
+            case 'atan': st.push(invTrig(Math.atan,a)); break;
+            case 'ln': st.push(Math.log(a)); break;
+            case 'log': st.push(Math.log10?Math.log10(a):Math.log(a)/Math.LN10); break;
+            case 'sqrt': st.push(Math.sqrt(a)); break;
+            case 'cbrt': st.push(Math.cbrt?Math.cbrt(a):Math.pow(a,1/3)); break;
+            case 'abs': st.push(Math.abs(a)); break;
+            case 'exp': st.push(Math.exp(a)); break;
+            default:
+              throw new Error('Unknown fn: '+name);
+          }
+          continue;
+        }
+      }
+      if(st.length!==1) throw new Error('Malformed expression');
+      return st[0];
+    }
+
+    function trig(fn, a){
+      const x = angleMode==='DEG' ? (a*Math.PI/180) : a;
+      return fn(x);
+    }
+    function invTrig(fn, a){
+      const r = fn(a);
+      return angleMode==='DEG' ? (r*180/Math.PI) : r;
+    }
+    function factorial(n){
+      if(n<0) return NaN;
+      if(Math.floor(n)!==n){ // gamma approximation for non-integers
+        // Lanczos approximation for Gamma(n+1)
+        return gamma(n+1);
+      }
+      let r=1; for(let i=2;i<=n;i++) r*=i; return r;
+    }
+
+    // Gamma function (Lanczos) for factorial of non-integers
+    function gamma(z){
+      const g=7;
+      const p=[0.99999999999980993,676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];
+      if(z<0.5){ return Math.PI/(Math.sin(Math.PI*z)*gamma(1-z)); }
+      z-=1; let x=p[0];
+      for(let i=1;i<g+2;i++){ x+=p[i]/(z+i); }
+      const t=z+g+0.5; return Math.sqrt(2*Math.PI)*Math.pow(t,z+0.5)*Math.exp(-t)*x;
+    }
+
+    // Initialize expr mirror
+    display.addEventListener('input', ()=>{ exprView.textContent = display.value || '\u00A0'; });
+
+  </script>
+</body>
+</html>
